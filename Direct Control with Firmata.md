@@ -1,4 +1,4 @@
-*(This is a guide to using the [Freetronics PiLeven](http://freetronic.com/PiLeven) with the [Firmata](http://firmata.org/) open source library.*
+*(This is a guide to using the [Freetronics PiLeven](http://freetronics.com/PiLeven) with the [Firmata](http://firmata.org/) open source library.*
 
 Using PiLeven allows you to upload sketches directly from your Raspberry Pi. However sometimes you just want to control the pins of the PiLeven directly from host software on the Raspberry Pi.
 
