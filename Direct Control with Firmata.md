@@ -1,3 +1,5 @@
+*(This is a guide to using the [Freetronics PiLeven](http://freetronic.com/PiLeven) with the [Firmata](http://firmata.org/) open source library.*
+
 Using PiLeven allows you to upload sketches directly from your Raspberry Pi. However sometimes you just want to control the pins of the PiLeven directly from host software on the Raspberry Pi.
 
 [Firmata](http://firmata.org/) is a great library, built into the Arduino IDE, that allows you to do this. The Arduino runs a sketch called the "Firmata firmware", and then your Raspberry Pi can send Firmata commands to interact with it. Firmata has libraries for most common programming languages.
