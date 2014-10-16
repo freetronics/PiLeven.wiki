@@ -1,4 +1,4 @@
-*(This is a guide to using the [Freetronics PiLeven](http://freetronics.com/PiLeven) with the [Firmata](http://firmata.org/) open source library.*
+*(This is a guide to using the [Freetronics PiLeven](http://freetronics.com/PiLeven) for serial communications with the Raspberry Pi.)* 
 
 This page explains how serial communications is handled between the PiLeven and the Raspberry Pi, and how to customise the serial communications if desired.
 
@@ -10,8 +10,9 @@ With a normal Arduino compatible board like the [Freetronics Eleven](http://free
 
 With PiLeven, the Serial link doesn't go via USB - it goes from the PiLeven's microcontroller to the Raspberry Pi's internal serial port. As these serial ports use different voltages, there is 5V to 3.3V level translation in between them.
 
-The Raspberry Pi serial port has the name `/dev/ttyAMA0`. As the Arduino IDE doesn't currently recognise `/dev/ttyAMA0` as a valid serial port, the [PiLeven installation script](http://freetronics.com/pages/pileven-getting-started-guide) places a "udev rules" file in `/etc/udev/rules.d/`. This rules file creates a second name for the serial port, a `symbolic link` back to the first name. The linked name is `/dev/ttyS99`. Either name will refer to the same serial port, the one connected to the PiLeven.
+The Raspberry Pi serial port has the name `/dev/ttyAMA0`. As the Arduino IDE doesn't currently recognise `/dev/ttyAMA0` as a valid serial port, the [PiLeven installation script](http://freetronics.com/pages/pileven-getting-started-guide) places a text configuration file in `/etc/udev/rules.d/`. This file creates a second name for the serial port, `/dev/ttyS99`. Either name refers to the same serial port, the one connected to the PiLeven.
 
+This serial port is how sketches are uploaded to the PiLeven in the default configuration.
 
 # The External Serial Connection
 
@@ -21,11 +22,11 @@ At one end of the PiLeven is a set of pads which form an external 5V TTL serial 
 
 These pins are arranged with a common pinout called the "FTDI cable pinout", which means lots of serial cables can plug right in. For example our own [Freetronics USB Serial adapter](http://freetronics.com/usbserial) is compatible. Here's a picture of that adapter mounted directly to pins soldered onto the PiLeven:
 
-![PiLeven with USBSerial](images/pileven_usbserial.jpg)
+![PiLeven with USBSerial](images/pileven_usbserial.png)
 
-These pin connections allow you to communicate directly with the ATMega328p on the PiLeven. You can use these pins to program the PiLeven from another computer, for example (ie you can run Arduino on another computer and select the USB/Serial converter as the serial port for the board.
+These pin connections allow you to communicate directly with the ATMega328p on the PiLeven. For example, you can use these pins to program the PiLeven from another computer. To do this, run Arduino IDE as normal on the other computer and select the USB/Serial converter as the serial port for the board.
 
-You can also use these pin connections to communicate directly with the Raspberry Pi serial port, if you swap the TX and RX connections from the adapter. (If you're confused about which way TX and RX normally are, refer to the arrows on the block diagram above.)
+You can also use these pin connections to communicate directly with the Raspberry Pi instead of the PiLeven. To do this, swap the TX and RX connections from the adapter. (If you're confused about which way TX and RX normally send data, refer to the arrows on the block diagram above.)
 
 The external serial port can be used even when the PiLeven is not attached to a Raspberry Pi.
 
@@ -37,17 +38,21 @@ You may not want this, for example if the Raspberry Pi is already powered or if 
 
 To disconnect the "VOUT" pin permanently, use a knife or a scalpel to carefully cut the cut-track jumper next to the "VOUT" label on the board.
 
+# Advanced Serial Port Configuration
+
+The sections below describe the ways that you can reconfigure the serial port if you need custom behaviour.
+
 # Linux Serial Console
 
-The Raspberry Pi's internal serial port is normally used as a serial console by Linux. If you connect a serial cable to the Raspberry Pi then you will see Linux kernel messages printed there as it boots, and then you can use it as a text-based terminal to log in.
+When you set it up from nw, the Raspberry Pi's internal serial port is used as a serial console by Linux. If you connect a serial cable to the Raspberry Pi then you would see Linux kernel messages printed there as it boots, and then you can use it as a text-based terminal (tty) to log in.
 
-In order to avoid interfering with any Arduino sketches, this functionality is disabled by the installer script.
+In order to avoid interfering with any Arduino sketches, this functionality is disabled by the installer script when you set up the PiLeven.
 
 ## Re-Enabling Kernel Messages
 
-The installer disables Linux kernel console messages by removing the text `console=ttyAMA0,115200` from the single line of text found in the file `/boot/cmdline.txt`. This file contains the Linux kernel boot arguments, and if this argument is re-added then the console boot arguments will be sent to the serial port, and can be received by the PiLeven.
+The installer disables Linux kernel console messages by removing the text `console=ttyAMA0,115200` from the command line found in the file `/boot/cmdline.txt`. This file contains the Linux kernel boot arguments. If the argument `console=ttyAMA0,115200` is present then the console boot arguments will be sent to the serial port, and can be received by the PiLeven.
 
-The installer saves the original version of this file, with any console arguments intact, to the file `/boot/cmdline.txt.prepilv`.
+The installer saves the original version of this file, with the console argument intact, in the file `/boot/cmdline.txt.prepilv`.
 
 ## Re-Enabling Terminal (tty) Login
 
@@ -77,13 +82,15 @@ The Raspberry Pi enables automatic reset via a program which configures GPIO 17 
 
     sudo set_pin_alt.py 17 INPUT
 
-This configures GPIO 17 as an input, rather than RTS, and disables the auto-reset function.
+This configures GPIO 17 for the input function, instead of the RTS function. This disables the auto-reset.
 
-To re-enable auto-reset, set GPIO 17 to function "ALT3" (which corresponds to serial RTS):
+To re-enable the auto-reset, set GPIO 17 to function "ALT3" (on GPIO pin 17, ALT3 is serial RTS):
 
     sudo set_pin_alt.py 17 ALT3
 
-To learn more about the alternate functions of Raspberry Pi GPIO pins, see [this section of the eLinux wiki](http://elinux.org/Rpi_Low-level_peripherals#General_Purpose_Input.2FOutput_.28GPIO.29). The `set_pin_alt.py` tool can be used to configure these as well, run `set_pin_alt.py --help` to find out more.
+To learn more about the alternate functions of Raspberry Pi GPIO pins, see [this section of the eLinux wiki](http://elinux.org/Rpi_Low-level_peripherals#General_Purpose_Input.2FOutput_.28GPIO.29).
+
+The `set_pin_alt.py` tool can be used to configure other pins as well, run `set_pin_alt.py --help` to find out more.
 
 ### Permanently Disabling
 
@@ -97,11 +104,21 @@ To disable automatic reset permanently, remove the RUN+= section from the end. T
 
 Don't delete the file entirely, unless you aren't using the Arduino IDE and don't need the `/dev/ttyS99` link.
 
+If software disabling isn't certain enough, you can also disable the autoreset function in hardware (see below)!
+
 ## Disabling automatic reset from External Serial
 
 The external serial pins will automatically reset the PiLeven via the "CTS" pin, marked on the PiLeven board.
 
-![PiLeven Serial Pins](images/serialpins.jpg)
+![PiLeven Serial Pins](images/serialpins.png)
 
 To disable automatic reset when using external serial, use a knife or scalpel to carefully cut the cut-track jumper next to the CTS label.
+
+# Disconnecting Serial
+
+If you don't want the serial port connected between the Raspberry Pi and the PiLeven at all, you can disconnect it entirely by carefully cutting between the two solder jumpers marked TX and RX, using a knife or scalpel:
+
+![Cut trace jumpers on PiLeven](images/cut_track_jumpers.png)
+
+You can also cut the "RST" jumper, to disable auto-reset in a permanent fashion (although we usually recommend disabling in software, as described above).
 

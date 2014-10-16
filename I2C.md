@@ -1,4 +1,4 @@
-*(This is a guide to using the [Freetronics PiLeven](http://freetronics.com/PiLeven) for [I2C communications](http://en.wikipedia.org/wiki/I2c).*
+*(This is a guide to using the [Freetronics PiLeven](http://freetronics.com/PiLeven) for [I2C communications](http://en.wikipedia.org/wiki/I2c).)*
 
 In the PiLeven's default configuration, the I2C bus from the Raspberry Pi is connected to the Arduino. The connection is made via 3.3V to 5V level shifters.
 
@@ -12,7 +12,7 @@ With the Raspberry Pi as the I2C Master, the PiLeven can be an I2C slave. This i
 
 ## Enabling i2c bus
 
-You have to make some tweaks to the Raspberry Pi configuration in order to enable i2c. These steps are Raspbian, other distros will have very similar steps.
+You have to make some tweaks to the Raspberry Pi configuration in order to enable i2c. These steps are for Raspbian, other distros will have very similar steps.
 
 ### Un-blacklist module
 
@@ -26,7 +26,7 @@ Edit the file `/etc/modprobe.d/raspi-blacklist.conf`, look for a line:
 
 ### Auto-load modules
 
-Edit the file `/etc/modules` and append two lines:
+Edit the file `/etc/modules` and append this line at the end:
 
     i2c-dev
 
@@ -40,11 +40,11 @@ Normally only root and members of the `i2c` group can interact with i2c. Add you
 
 ### Load modules now
 
-To have these changes effect, you can either reboot or you can run this command:
+To make these changes take effect, you can either reboot or you can run this command:
 
     sudo modprobe i2c-dev
 
-... and then just log out and log back in (so your new group membership takes effect, if not running as root.)
+... and then just log out and log back in (this is required so your new group membership will be loaded).
 
 ## Writing i2c code
 
@@ -94,21 +94,25 @@ You can pair the above Python program with the following sketch loaded on the Pi
         blinks = Wire.read();
     }
 
-In the example above, the PiLeven will blinks its LED the number of times that is sent from the Rasperry Pi I2C master. So in the case of the example Python code shown, 4 times.
+In this example sketch, the PiLeven will blinks its LED the number of times that is sent from the Rasperry Pi I2C master. So in the case of the example Python code shown, it will blink 6 times each time the program is run.
 
-You can expand this code in lots of ways to do more complex interaction, for example the Raspberry Pi can read bytes with `bus.read_byte(I2C_ADDR)` and you can also read/write multiple bytes in a row.
+You can expand this code in lots of ways to do more complex interaction, for example the Raspberry Pi can read bytes from the PiLeven with `bus.read_byte(I2C_ADDR)` and you can also read/write multiple bytes in a sequence.
 
 ## Other I2C Slaves
 
 The PiLeven has the same I2C pins as an Arduino Uno, the labelled SDA/SCL pins in one corner of the board and also the A4 (for SDA)/A5 (for SCL) Analog Pins in the opposite corner.
 
-You can connect other I2C slave devices to these pins. Some examples are the [Freetronics Relay8](http://www.freetronics.com/products/relay8-8-channel-relay-driver-shield) or the [IMU9](http://www.freetronics.com/products/9-dof-imu-accelerometer-gyroscope-magnetometer#.VEAtaJss_RY), but there are thousands of I2C devices out there. Once connected you can access these devices either from the Raspberry Pi acting as I2C bus master, *or* from the PiLeven acting as I2C bus master. Unforuntately you can't have two bus masters at once or things get confused, either the Arduino or the Pi has to be configured as bus master at any time.
+You can connect other I2C slave devices to these pins. Some examples are the [Freetronics Relay8](http://www.freetronics.com/products/relay8-8-channel-relay-driver-shield) or the [IMU9](http://www.freetronics.com/products/9-dof-imu-accelerometer-gyroscope-magnetometer#.VEAtaJss_RY), but there are thousands of I2C devices out there.
 
-Remember that if you connect any I2C slave devices and communicate with them directly from the Pi, the communications is still at 5V (via the PiLeven) not 3.3V.
+Once an I2C device is connected you can access it either from the Raspberry Pi, where the Pi acts as I2C bus master, *or* from the PiLeven acting as I2C bus master.
 
-## Disabling I2C
+Unfortunately you can't have two bus masters at once or things get confused, either the Arduino or the Pi has to be configured as bus master at any time.
 
-If you'd rather not have the I2C connected from the Raspberry Pi at all, it is possible to disable it. This also frees up the A4 and A5 pins on the PiLeven for use as analog inputs (these pins normally have pullups to 5V otherwise.)
+Remember that if you connect any I2C slave devices and communicate with them directly from the Pi, the communications is still at 5V level (via the PiLeven), not 3.3V.
+
+## Disconnecting I2C
+
+If you'd rather not have the I2C connected from the Raspberry Pi at all, it is possible to disconnect it. This also frees up the A4 and A5 pins on the PiLeven for use as analog inputs (when connected to the Pi these pins have pullups to 5V).
 
 To disconnect I2C, use a knife or scalpel to carefully cut the two solder jumpers marked "SDA" and "SCL" on the PiLeven board:
 
